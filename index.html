@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="ky">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ЖүкТрек — MVP прототип</title>
+  <style>
+    :root {
+      --bg: #f3f6f4;
+      --card: #ffffff;
+      --ink: #13221c;
+      --muted: #5d6e66;
+      --brand: #0f6b53;
+      --brand-2: #179b65;
+      --line: #dce5e0;
+      --green-bg: #e6f7ee;
+      --green-ink: #0d6e3f;
+      --warn-bg: #fff6e5;
+      --warn-ink: #8a5300;
+      --err-bg: #fdecec;
+      --err-ink: #9f1d1d;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      display: flex;
+      justify-content: center;
+      padding: 14px;
+    }
+    .phone {
+      width: 100%;
+      max-width: 420px;
+      background: var(--card);
+      border-radius: 28px;
+      border: 1px solid var(--line);
+      overflow: hidden;
+      box-shadow: 0 14px 36px rgba(19, 34, 28, 0.12);
+      display: flex;
+      flex-direction: column;
+      min-height: 760px;
+    }
+    header {
+      background: var(--brand);
+      color: #fff;
+      padding: 15px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .logo { font-weight: 800; font-size: 18px; letter-spacing: 0.3px; }
+    .sub { font-size: 11px; opacity: 0.85; }
+    .pill-btn {
+      border: 1px solid rgba(255,255,255,0.35);
+      background: rgba(255,255,255,0.12);
+      color: #fff;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    main { padding: 15px; flex: 1; overflow-y: auto; }
+    .screen { display: none; }
+    .screen.active { display: block; }
+    h2 { margin: 0 0 6px; font-size: 18px; }
+    p.hint { margin: 0 0 12px; color: var(--muted); font-size: 13px; }
+    .row { display: flex; gap: 10px; margin-bottom: 10px; }
+    .choice {
+      flex: 1;
+      border: 1.5px solid var(--line);
+      border-radius: 14px;
+      padding: 11px;
+      text-align: center;
+      background: #fff;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 13px;
+    }
+    .choice.selected {
+      border-color: var(--brand);
+      background: var(--green-bg);
+      color: var(--brand);
+    }
+    .role-card {
+      border: 1.5px solid var(--line);
+      border-radius: 16px;
+      padding: 13px;
+      margin-bottom: 10px;
+      cursor: pointer;
+      background: #fff;
+    }
+    .role-card.selected {
+      border-color: var(--brand);
+      background: var(--green-bg);
+    }
+    .role-title { font-weight: 700; font-size: 15px; margin-bottom: 4px; }
+    .role-desc { font-size: 12px; color: var(--muted); }
+    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      font-size: 14px;
+      margin-bottom: 10px;
+      background: #fff;
+    }
+    .btn {
+      width: 100%;
+      padding: 12px;
+      border: 0;
+      border-radius: 14px;
+      background: var(--brand);
+      color: #fff;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      margin-top: 4px;
+    }
+    .btn.secondary { background: #eef3f0; color: var(--ink); }
+    .btn.green { background: var(--brand-2); }
+    .btn.small { padding: 8px 10px; font-size: 12px; width: auto; }
+    .trip-card, .order-card {
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 12px;
+      margin-top: 10px;
+      background: #fafcfb;
+    }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: #eef3f0;
+      color: var(--ink);
+    }
+    .badge.ok { background: var(--green-bg); color: var(--green-ink); }
+    .badge.warn { background: var(--warn-bg); color: var(--warn-ink); }
+    .warn-box {
+      border: 1px solid #f0c987;
+      background: var(--warn-bg);
+      color: var(--warn-ink);
+      border-radius: 14px;
+      padding: 12px;
+      font-size: 12px;
+      margin-top: 10px;
+    }
+    .warn-box ul { margin: 6px 0 0 16px; padding: 0; }
+    .warn-box li { margin-bottom: 4px; }
+    .map-box {
+      border: 1px dashed #9db5a9;
+      border-radius: 16px;
+      padding: 13px;
+      background: #f2f7f4;
+      margin: 10px 0 12px;
+    }
+    .otp-panel, .req-panel {
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 13px;
+      background: #fafcfb;
+      margin-top: 12px;
+      display: none;
+    }
+    .otp-input {
+      text-align: center;
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: 10px;
+      border: 2px solid var(--brand);
+    }
+    .msg-err {
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: var(--err-bg);
+      color: var(--err-ink);
+      font-size: 12px;
+      font-weight: 600;
+      display: none;
+      margin-bottom: 8px;
+    }
+    .otp-row { display: flex; gap: 8px; justify-content: center; margin: 10px 0; }
+    .otp-box {
+      width: 46px;
+      height: 52px;
+      border-radius: 12px;
+      border: 2px solid var(--brand);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: 800;
+      background: #fff;
+    }
+    .toast {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--green-bg);
+      color: var(--green-ink);
+      font-size: 13px;
+      font-weight: 600;
+      display: none;
+    }
+    .photo-preview {
+      width: 100%;
+      max-height: 150px;
+      object-fit: cover;
+      border-radius: 12px;
+      margin-top: 6px;
+      display: none;
+      border: 1px solid var(--line);
+    }
+    nav {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      border-top: 1px solid var(--line);
+      background: #fff;
+    }
+    nav button {
+      border: 0;
+      background: transparent;
+      padding: 9px 2px;
+      font-size: 10px;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    nav button.active { color: var(--brand); font-weight: 700; }
+  </style>
+</head>
+<body>
+  <div class="phone">
+    <header>
+      <div>
+        <div class="logo" id="t-logo">ЖүкТрек</div>
+        <div class="sub" id="hdrSub">Ош ↔ Бишкек</div>
+      </div>
+      <button class="pill-btn" id="hdrRoleBtn" onclick="go('onboarding')">Роль</button>
+    </header>
+
+    <main>
+      <!-- 1. ONBOARDING -->
+      <section class="screen active" id="s-onboarding">
+        <h2 id="t-langTitle">Тилди тандаңыз</h2>
+        <p class="hint" id="t-langHint">Кийин настройкадан өзгөртсө болот.</p>
+        <div class="row">
+          <div class="choice selected" id="lang-ky" onclick="setLang('ky')">🇰🇬 Кыргызча</div>
+          <div class="choice" id="lang-ru" onclick="setLang('ru')">🇷🇺 Русский</div>
+        </div>
+
+        <h2 id="t-roleTitle" style="margin-top:12px;">Ролду тандаңыз</h2>
+        <div class="role-card selected" id="role-driver" onclick="setRole('driver')">
+          <div class="role-title" id="t-driverTitle">🚘 Айдоочу</div>
+          <div class="role-desc" id="t-driverDesc">Рейс ачам, посылка/документ алам, орун берем</div>
+        </div>
+        <div class="role-card" id="role-sender" onclick="setRole('sender')">
+          <div class="role-title" id="t-senderTitle">📦 Отправитель / Жүргүнчү</div>
+          <div class="role-desc" id="t-senderDesc">Посылка/документ салам же өзүмө орун табам</div>
+        </div>
+
+        <label id="t-phoneLbl">Телефон (+996)</label>
+        <input id="phoneInput" type="tel" placeholder="+996 700 123 456" />
+        <button class="btn" id="t-enterBtn" onclick="go('home')">Кирүү</button>
+      </section>
+
+      <!-- 2. HOME / SEARCH -->
+      <section class="screen" id="s-home">
+        <h2 id="t-searchTitle">Рейстерди издөө</h2>
+        <div class="row">
+          <div class="choice selected" id="type-parcel" onclick="setType('parcel')">📦 Посылка / Документ</div>
+          <div class="choice" id="type-ride" onclick="setType('ride')">🚗 Попутка</div>
+        </div>
+        <div class="row">
+          <div style="flex:1">
+            <label id="t-fromLbl">Кайдан</label>
+            <select id="fromCity" onchange="renderTrips()">
+              <option value="Ош">Ош</option>
+              <option value="Бишкек">Бишкек</option>
+            </select>
+          </div>
+          <div style="flex:1">
+            <label id="t-toLbl">Кайда</label>
+            <select id="toCity" onchange="renderTrips()">
+              <option value="Бишкек">Бишкек</option>
+              <option value="Ош">Ош</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn" id="t-findBtn" onclick="renderTrips()">🔍 Рейстерди табуу</button>
+        <div id="tripsList"></div>
+
+        <!-- ЗАЯВКА / БАА СУРОО ПАНЕЛИ -->
+        <div class="req-panel" id="reqPanel">
+          <strong id="t-reqTitle">Жүктүн сүрөтүн/өлчөмүн жөнөтүп, баасын суроо</strong>
+          <div class="hint" id="reqTripLabel" style="margin:4px 0 8px;"></div>
+          <label id="t-reqDescLbl">Өлчөмү, салмагы, эмне бар?</label>
+          <textarea id="reqDesc" rows="2" placeholder="Мисалы: куту 30x20 см, 2 кг, кийим"></textarea>
+          <label id="t-reqPhotoLbl">Жүктүн сүрөтү (милдеттүү эмес)</label>
+          <input id="reqPhoto" type="file" accept="image/*" onchange="previewPhoto()" />
+          <img id="reqPreview" class="photo-preview" alt="Preview" />
+          <label style="display:flex; gap:8px; align-items:flex-start; cursor:pointer; margin-top:6px;">
+            <input id="reqBanAgree" type="checkbox" style="width:auto; margin-top:2px;" />
+            <span id="t-banAgreeText">Тыюу салынган буюмдар жок экенин тастыктайм</span>
+          </label>
+          <div class="msg-err" id="reqErr"></div>
+          <div class="row" style="margin-bottom:0;">
+            <button class="btn secondary" id="t-cancelReqBtn" onclick="closeReqPanel()">Жабуу</button>
+            <button class="btn green" id="t-sendReqBtn" onclick="submitRequest()">Заявка жөнөтүү</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. ADD TRIP -->
+      <section class="screen" id="s-add">
+        <h2 id="t-addTitle">Жаңы рейс кошуу</h2>
+        <p class="hint" id="t-addHint">Жарыя «Башкы» бетке дароо чыгат жана сакталып калат.</p>
+        <div class="row">
+          <div style="flex:1">
+            <label id="t-addFromLbl">Кайдан</label>
+            <select id="addFrom">
+              <option value="Ош">Ош</option>
+              <option value="Бишкек">Бишкек</option>
+            </select>
+          </div>
+          <div style="flex:1">
+            <label id="t-addToLbl">Кайда</label>
+            <select id="addTo">
+              <option value="Бишкек">Бишкек</option>
+              <option value="Ош">Ош</option>
+            </select>
+          </div>
+        </div>
+        <label id="t-addDateLbl">Убакыт / Дата</label>
+        <input id="addDate" type="text" placeholder="Бүгүн, 21:30" />
+        <label id="t-addCarLbl">Унаа (модели)</label>
+        <input id="addCar" type="text" placeholder="Toyota Camry / Honda Fit" />
+        <div class="row">
+          <div style="flex:1">
+            <label id="t-addTypeLbl">Эмне аласыз?</label>
+            <select id="addType">
+              <option value="both" id="opt-both">Посылка + Орун</option>
+              <option value="parcel" id="opt-parcel">Посылка / Документ</option>
+              <option value="ride" id="opt-ride">Попутка (орун)</option>
+            </select>
+          </div>
+          <div style="flex:1">
+            <label id="t-addPriceLbl">Баасы</label>
+            <select id="addPriceMode" onchange="togglePriceInput()">
+              <option value="negotiable" id="opt-negotiable">Келишим түрүндө</option>
+              <option value="custom" id="opt-custom">Болжолдуу баа (сом)</option>
+            </select>
+          </div>
+        </div>
+        <div id="customPriceWrap" style="display:none;">
+          <label id="t-customPriceLbl">Болжолдуу баа (сом)</label>
+          <input id="addPrice" type="text" placeholder="350" />
+        </div>
+        <button class="btn green" id="t-publishBtn" onclick="addTrip()">✅ Жарыяны кошуу</button>
+        <div class="toast" id="addToast"></div>
+      </section>
+
+      <!-- 4. ORDERS & TRACKING -->
+      <section class="screen" id="s-orders">
+        <h2 id="t-ordersTitle">Заказдар жана көзөмөл</h2>
+        <div id="ordersList"></div>
+
+        <div class="map-box" id="trackBox">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <strong id="trackTitle">Ош → Бишкек • #2941</strong>
+            <span class="badge" id="statusBadge">🟡 Жолдо</span>
+          </div>
+          <label style="margin:8px 0 4px; display:flex; align-items:center; gap:6px; cursor:pointer;">
+            <input type="checkbox" id="geoToggle" checked onchange="toggleGeo()" style="width:auto; margin:0;" />
+            <span id="t-geoLbl">GPS күйүк</span>
+          </label>
+          <div class="hint" id="geoInfo" style="margin:4px 0 10px;">Акыркы сигнал: азыр • Токтогул ашуусунан өттү</div>
+
+          <button class="btn green" id="t-arriveBtn" onclick="openOtpPanel()">🟢 Товар жетти / Аяктоо</button>
+
+          <div class="otp-panel" id="otpPanel">
+            <strong id="t-otpTitle">4 орундуу кодду киргизиңиз (OTP)</strong>
+            <p class="hint" id="otpExpectedText" style="margin:4px 0 8px;"></p>
+            <div class="msg-err" id="otpError"></div>
+            <input class="otp-input" id="otpInput" type="text" inputmode="numeric" maxlength="4" placeholder="0000" />
+            <div class="row" style="margin-bottom:0;">
+              <button class="btn secondary" id="t-cancelOtpBtn" onclick="closeOtpPanel()">Жабуу</button>
+              <button class="btn green" id="t-verifyOtpBtn" onclick="verifyOtp()">Ырастоо</button>
+            </div>
+          </div>
+
+          <div id="doneBox" style="display:none; margin-top:12px; text-align:center;">
+            <div class="badge ok" id="t-doneBadge">✅ Тапшырылды</div>
+            <div class="otp-row" id="doneOtpBoxes"></div>
+            <p class="hint" id="t-otpHint">4 орундуу код (OTP) менен тастыкталды.</p>
+            <button class="btn secondary" id="t-resetBtn" onclick="resetTrack()">Кайра тест кылуу</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. BANNED ITEMS -->
+      <section class="screen" id="s-banned">
+        <h2 id="t-banTitle">Тыюу салынган буюмдар</h2>
+        <p class="hint" id="t-banHint">Кыргызстандын почта/курьердик эрежелери жана коопсуздук талаптары боюнча жөнөтүүгө тыюу салынган жүктөр.</p>
+        <div class="warn-box">
+          <strong id="t-banListHeading">Тизме:</strong>
+          <ul id="banList"></ul>
+        </div>
+      </section>
+
+      <!-- 6. SETTINGS -->
+      <section class="screen" id="s-settings">
+        <h2 id="t-setTitle">Настройка</h2>
+        <label id="t-setLangLbl">Тил / Язык</label>
+        <div class="row">
+          <div class="choice selected" id="set-ky" onclick="setLang('ky')">🇰🇬 Кыргызча</div>
+          <div class="choice" id="set-ru" onclick="setLang('ru')">🇷🇺 Русский</div>
+        </div>
+        <p class="hint" id="t-setNote">Тил которулганда баскычтар, карточкалар жана статустар жаңыланат.</p>
+        <button class="btn secondary" onclick="go('onboarding')" id="t-switchRoleBtn">Ролду алмаштыруу</button>
+        <button class="btn secondary" onclick="clearDemoData()" id="t-clearBtn" style="margin-top:8px;">Демо маалыматты тазалоо</button>
+      </section>
+    </main>
+
+    <nav>
+      <button class="active" id="nav-home" onclick="go('home')">🏠 Башкы</button>
+      <button id="nav-add" onclick="go('add')">➕ Кошуу</button>
+      <button id="nav-orders" onclick="go('orders')">📍 Заказ</button>
+      <button id="nav-banned" onclick="go('banned')">⚠️ Тыюу</button>
+      <button id="nav-settings" onclick="go('settings')">⚙️ Тил</button>
+    </nav>
+  </div>
+
+  <script>
+    const BANNED_ITEMS = {
+      ky: [
+        'Жарылуучу заттар, пиротехника, ок-дары жана куралдын бардык түрү',
+        'Кысылган/суюлтулган газдар, тез тутануучу суюктуктар, спирт, боёк, аэрозолдор',
+        'Баңгизат, психотроптук заттар, уулуу, инфекциялык жана радиоактивдүү материалдар',
+        'Накталай акча, монета, баалуу кагаздар, алтын/күмүш жана асыл таштар',
+        'Кызыл китепке кирген жаныбар/өсүмдүктөр, алардын териси жана мыйзамсыз аңчылык буюмдары',
+        'Тез бузулуучу азык-түлүк, адам органдары/калдыктары, мамлекеттик сыр же тыюу салынган документтер'
+      ],
+      ru: [
+        'Взрывчатые вещества, пиротехника, боеприпасы и оружие всех видов',
+        'Сжатые/сжиженные газы, ЛВЖ, спирт, краски, аэрозоли и баллончики',
+        'Наркотические, психотропные, ядовитые, инфекционные и радиоактивные вещества',
+        'Наличные деньги, монеты, ценные бумаги, драгоценные металлы и камни',
+        'Виды из Красной книги, дериваты, шкуры и запрещённые законом предметы',
+        'Скоропортящиеся продукты, человеческие останки и запрещённые материалы'
+      ]
+    };
+
+    const i18n = {
+      ky: {
+        htmlLang: 'ky', hdrSub: 'Ош ↔ Бишкек', hdrRoleBtn: 'Роль',
+        langTitle: 'Тилди тандаңыз', langHint: 'Кийин настройкадан өзгөртсө болот.',
+        roleTitle: 'Ролду тандаңыз', driverTitle: '🚘 Айдоочу',
+        driverDesc: 'Рейс ачам, посылка/документ алам, орун берем',
+        senderTitle: '📦 Отправитель / Жүргүнчү',
+        senderDesc: 'Посылка/документ салам же өзүмө орун табам',
+        phoneLbl: 'Телефон (+996)', enterBtn: 'Кирүү',
+        searchTitle: 'Рейстерди издөө', typeParcel: '📦 Посылка / Документ', typeRide: '🚗 Попутка',
+        fromLbl: 'Кайдан', toLbl: 'Кайда', findBtn: '🔍 Рейстерди табуу',
+        reqTitle: 'Жүктүн сүрөтүн/өлчөмүн жөнөтүп, баасын суроо',
+        reqDescLbl: 'Өлчөмү, салмагы, эмне бар?', reqPhotoLbl: 'Жүктүн сүрөтү (милдеттүү эмес)',
+        banAgreeText: 'Тыюу салынган буюмдар жок экенин тастыктайм',
+        reqErrBan: 'Адегенде тыюу салынган буюмдар жок экенин белгилеңиз.',
+        cancelReqBtn: 'Жабуу', sendReqBtn: 'Заявка жөнөтүү',
+        addTitle: 'Жаңы рейс кошуу', addHint: 'Жарыя «Башкы» бетке дароо чыгат жана сакталып калат.',
+        addFromLbl: 'Кайдан', addToLbl: 'Кайда', addDateLbl: 'Убакыт / Дата', addDatePh: 'Бүгүн, 21:30',
+        addCarLbl: 'Унаа (модели)', addPriceLbl: 'Баасы',
+        optNegotiable: 'Келишим түрүндө', optCustom: 'Болжолдуу баа (сом)', customPriceLbl: 'Болжолдуу баа (сом)',
+        optBoth: 'Посылка + Орун', optParcel: 'Посылка / Документ', optRide: 'Попутка (орун)',
+        publishBtn: '✅ Жарыяны кошуу',
+        ordersTitle: 'Заказдар жана көзөмөл',
+        statusPending: 'Күтүүдө', statusAgreed: 'Макулдашылды', statusWay: '🟡 Жолдо', statusArrived: '🟢 Товар жетти',
+        doneBadge: '✅ Тапшырылды', geoOn: 'GPS күйүк', geoOff: 'GPS өчүк',
+        geoOnInfo: 'Акыркы сигнал: азыр • Токтогул ашуусунан өттү',
+        geoOffInfo: 'Геолокация өчүрүлгөн (рейс бүткөндө автоматтык өчөт)',
+        arriveBtn: '🟢 Товар жетти / Аяктоо',
+        otpTitle: '4 орундуу кодду киргизиңиз (OTP)',
+        otpWrong: 'Код туура эмес. 4 орундуу санды кайра текшериңиз.',
+        cancelOtpBtn: 'Жабуу', verifyOtpBtn: 'Ырастоо',
+        otpHint: '4 орундуу код (OTP) менен тастыкталды.', resetBtn: 'Кайра тест кылуу',
+        banTitle: 'Тыюу салынган буюмдар', banListHeading: 'Тизме:',
+        setTitle: 'Настройка', setLangLbl: 'Тил / Язык',
+        setNote: 'Тил которулганда баскычтар, карточкалар жана статустар жаңыланат.',
+        switchRole: 'Ролду алмаштыруу', clearBtn: 'Демо маалыматты тазалоо',
+        navHome: '🏠 Башкы', navAdd: '➕ Кошуу', navOrders: '📍 Заказ', navBanned: '⚠️ Тыюу', navSettings: '⚙️ Тил',
+        addedMsg: 'Рейс кошулду! «Башкы» беттен көрө аласыз.',
+        emptyTrips: 'Бул багытка азырынча рейс жок. «➕ Кошуу» аркылуу жаңысын кошуңуз.',
+        cardParcel: '📦 Посылка / документ', cardRide: '🚗 Попутка', cardBoth: '📦+🚗 Посылка + орун',
+        priceLbl: 'Баасы:', som: 'сом', askPriceBtn: 'Баасын суроо / Заявка',
+        newTrip: 'Жаңы рейс', defaultDate: 'Бүгүн, 21:00', defaultCar: 'Toyota Camry',
+        negotiable: 'Келишим түрүндө (жүккө жараша айдоочу айтат)',
+        quotePlaceholder: 'Айдоочунун баасы (сом)', saveQuoteBtn: 'Баасын коюу',
+        agreeBtn: 'Макулдашуу', wayBtn: 'Жолдо', trackOrderBtn: 'Трекерге ачуу',
+        otpCodeLbl: 'OTP код:', photoAttached: 'Сүрөт тиркелди', emptyOrders: 'Азырынча заявка жок.'
+      },
+      ru: {
+        htmlLang: 'ru', hdrSub: 'Ош ↔ Бишкек', hdrRoleBtn: 'Роль',
+        langTitle: 'Выберите язык', langHint: 'Позже можно изменить в настройках.',
+        roleTitle: 'Выберите роль', driverTitle: '🚘 Водитель',
+        driverDesc: 'Открываю рейс, беру посылки/документы, даю место',
+        senderTitle: '📦 Отправитель / Пассажир',
+        senderDesc: 'Отправляю посылку/документ или ищу место',
+        phoneLbl: 'Телефон (+996)', enterBtn: 'Войти',
+        searchTitle: 'Поиск рейсов', typeParcel: '📦 Посылка / Документ', typeRide: '🚗 Попутка',
+        fromLbl: 'Откуда', toLbl: 'Куда', findBtn: '🔍 Найти рейсы',
+        reqTitle: 'Отправить фото/размер груза и узнать цену',
+        reqDescLbl: 'Размер, вес, что внутри?', reqPhotoLbl: 'Фото груза (необязательно)',
+        banAgreeText: 'Подтверждаю отсутствие запрещённых предметов',
+        reqErrBan: 'Сначала отметьте отсутствие запрещённых предметов.',
+        cancelReqBtn: 'Закрыть', sendReqBtn: 'Отправить заявку',
+        addTitle: 'Добавить новый рейс', addHint: 'Объявление сразу появится на главной и сохранится.',
+        addFromLbl: 'Откуда', addToLbl: 'Куда', addDateLbl: 'Время / Дата', addDatePh: 'Сегодня, 21:30',
+        addCarLbl: 'Авто (модель)', addPriceLbl: 'Цена',
+        optNegotiable: 'Договорная', optCustom: 'Примерная цена (сом)', customPriceLbl: 'Примерная цена (сом)',
+        optBoth: 'Посылка + Место', optParcel: 'Посылка / Документ', optRide: 'Попутка (место)',
+        publishBtn: '✅ Опубликовать рейс',
+        ordersTitle: 'Заказы и контроль',
+        statusPending: 'Ожидает', statusAgreed: 'Согласовано', statusWay: '🟡 В пути', statusArrived: '🟢 Товар доставлен',
+        doneBadge: '✅ Доставлено', geoOn: 'GPS включён', geoOff: 'GPS выключен',
+        geoOnInfo: 'Последний сигнал: сейчас • Проехал перевал',
+        geoOffInfo: 'Геолокация выключена (отключается после завершения рейса)',
+        arriveBtn: '🟢 Товар доставлен / Завершить',
+        otpTitle: 'Введите 4-значный код (OTP)',
+        otpWrong: 'Неверный код. Проверьте 4 цифры и попробуйте снова.',
+        cancelOtpBtn: 'Закрыть', verifyOtpBtn: 'Подтвердить',
+        otpHint: 'Подтверждено 4-значным кодом (OTP).', resetBtn: 'Повторить тест',
+        banTitle: 'Запрещённые предметы', banListHeading: 'Список:',
+        setTitle: 'Настройки', setLangLbl: 'Язык',
+        setNote: 'При смене языка обновляются кнопки, карточки и статусы.',
+        switchRole: 'Сменить роль', clearBtn: 'Очистить демо-данные',
+        navHome: '🏠 Главная', navAdd: '➕ Рейс', navOrders: '📍 Заказы', navBanned: '⚠️ Запреты', navSettings: '⚙️ Язык',
+        addedMsg: 'Рейс добавлен! Он уже на главной.',
+        emptyTrips: 'По этому направлению пока нет рейсов. Добавьте через «➕ Рейс».',
+        cardParcel: '📦 Посылка / документ', cardRide: '🚗 Попутка', cardBoth: '📦+🚗 Посылка + место',
+        priceLbl: 'Цена:', som: 'сом', askPriceBtn: 'Узнать цену / Заявка',
+        newTrip: 'Новый рейс', defaultDate: 'Сегодня, 21:00', defaultCar: 'Toyota Camry',
+        negotiable: 'Договорная (водитель назовёт по грузу)',
+        quotePlaceholder: 'Цена водителя (сом)', saveQuoteBtn: 'Указать цену',
+        agreeBtn: 'Согласовать', wayBtn: 'В пути', trackOrderBtn: 'Открыть трекер',
+        otpCodeLbl: 'OTP код:', photoAttached: 'Фото прикреплено', emptyOrders: 'Заявок пока нет.'
+      }
+    };
+
+    const defaultTrips = [
+      { id: 't1', from: 'Ош', to: 'Бишкек', date: 'Бүгүн, 20:00', car: 'Toyota Camry', type: 'both', price: 'negotiable', rating: '4.9 (24)' },
+      { id: 't2', from: 'Бишкек', to: 'Ош', date: 'Эртең, 08:30', car: 'Honda Stepwgn', type: 'parcel', price: 'negotiable', rating: '4.8 (18)' }
+    ];
+
+    const defaultOrders = [
+      {
+        id: '2941', from: 'Ош', to: 'Бишкек', car: 'Toyota Camry',
+        desc: 'Документ / чакан куту', photo: '', quote: 'Келишим түрүндө',
+        status: 'way', otp: '7482', geoOn: true
+      }
+    ];
+
+    let state = { lang: 'ky', role: 'driver', type: 'parcel', selectedTrip: null, activeOrderId: '2941', tempPhoto: '' };
+
+    function loadJSON(key, fallback) {
+      const raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : fallback;
+    }
+    function saveJSON(key, val) {
+      localStorage.setItem(key, JSON.stringify(val));
+    }
+    function getTrips() { return loadJSON('juktrek_trips', defaultTrips); }
+    function getOrders() { return loadJSON('juktrek_orders', defaultOrders); }
+    function getActiveOrder() {
+      const orders = getOrders();
+      return orders.find(o => o.id === state.activeOrderId) || orders[0];
+    }
+
+    function go(name) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      const map = { onboarding: 's-onboarding', home: 's-home', add: 's-add', orders: 's-orders', banned: 's-banned', settings: 's-settings' };
+      document.getElementById(map[name]).classList.add('active');
+      document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+      const navMap = { home: 'nav-home', add: 'nav-add', orders: 'nav-orders', banned: 'nav-banned', settings: 'nav-settings' };
+      if (navMap[name]) document.getElementById(navMap[name]).classList.add('active');
+      if (name === 'home') renderTrips();
+      if (name === 'orders') renderOrders();
+    }
+
+    function setLang(lang) {
+      state.lang = lang;
+      localStorage.setItem('juktrek_lang', lang);
+      document.documentElement.lang = i18n[lang].htmlLang;
+      const d = i18n[lang];
+
+      ['lang-ky', 'set-ky'].forEach(id => document.getElementById(id).classList.toggle('selected', lang === 'ky'));
+      ['lang-ru', 'set-ru'].forEach(id => document.getElementById(id).classList.toggle('selected', lang === 'ru'));
+
+      for (const [k, v] of Object.entries({
+        hdrSub: d.hdrSub, hdrRoleBtn: d.hdrRoleBtn, 't-langTitle': d.langTitle, 't-langHint': d.langHint,
+        't-roleTitle': d.roleTitle, 't-driverTitle': d.driverTitle, 't-driverDesc': d.driverDesc,
+        't-senderTitle': d.senderTitle, 't-senderDesc': d.senderDesc, 't-phoneLbl': d.phoneLbl,
+        't-enterBtn': d.enterBtn, 't-searchTitle': d.searchTitle, 'type-parcel': d.typeParcel,
+        'type-ride': d.typeRide, 't-fromLbl': d.fromLbl, 't-toLbl': d.toLbl, 't-findBtn': d.findBtn,
+        't-reqTitle': d.reqTitle, 't-reqDescLbl': d.reqDescLbl, 't-reqPhotoLbl': d.reqPhotoLbl,
+        't-banAgreeText': d.banAgreeText, 't-cancelReqBtn': d.cancelReqBtn, 't-sendReqBtn': d.sendReqBtn,
+        't-addTitle': d.addTitle, 't-addHint': d.addHint, 't-addFromLbl': d.addFromLbl,
+        't-addToLbl': d.addToLbl, 't-addDateLbl': d.addDateLbl, 't-addCarLbl': d.addCarLbl,
+        't-addPriceLbl': d.addPriceLbl, 'opt-negotiable': d.optNegotiable, 'opt-custom': d.optCustom,
+        't-customPriceLbl': d.customPriceLbl, 'opt-both': d.optBoth, 'opt-parcel': d.optParcel,
+        'opt-ride': d.optRide, 't-publishBtn': d.publishBtn, 't-ordersTitle': d.ordersTitle,
+        't-arriveBtn': d.arriveBtn, 't-otpTitle': d.otpTitle, 't-cancelOtpBtn': d.cancelOtpBtn,
+        't-verifyOtpBtn': d.verifyOtpBtn, 't-doneBadge': d.doneBadge, 't-otpHint': d.otpHint,
+        't-resetBtn': d.resetBtn, 't-banTitle': d.banTitle, 't-banListHeading': d.banListHeading,
+        't-setTitle': d.setTitle, 't-setLangLbl': d.setLangLbl, 't-setNote': d.setNote,
+        't-switchRoleBtn': d.switchRole, 't-clearBtn': d.clearBtn,
+        'nav-home': d.navHome, 'nav-add': d.navAdd, 'nav-orders': d.navOrders,
+        'nav-banned': d.navBanned, 'nav-settings': d.navSettings
+      })) {
+        const el = document.getElementById(k);
+        if (el) el.textContent = v;
+      }
+      document.getElementById('addDate').placeholder = d.addDatePh;
+      document.getElementById('banList').innerHTML = BANNED_ITEMS[lang].map(item => `<li>${item}</li>`).join('');
+      renderTrips();
+      renderOrders();
+    }
+
+    function setRole(role) {
+      state.role = role;
+      document.getElementById('role-driver').classList.toggle('selected', role === 'driver');
+      document.getElementById('role-sender').classList.toggle('selected', role === 'sender');
+    }
+
+    function setType(type) {
+      state.type = type;
+      document.getElementById('type-parcel').classList.toggle('selected', type === 'parcel');
+      document.getElementById('type-ride').classList.toggle('selected', type === 'ride');
+      renderTrips();
+    }
+
+    function togglePriceInput() {
+      const mode = document.getElementById('addPriceMode').value;
+      document.getElementById('customPriceWrap').style.display = mode === 'custom' ? 'block' : 'none';
+    }
+
+    function addTrip() {
+      const d = i18n[state.lang];
+      const from = document.getElementById('addFrom').value;
+      const to = document.getElementById('addTo').value;
+      const date = document.getElementById('addDate').value.trim() || d.defaultDate;
+      const car = document.getElementById('addCar').value.trim() || d.defaultCar;
+      const type = document.getElementById('addType').value;
+      const priceMode = document.getElementById('addPriceMode').value;
+      const customPrice = document.getElementById('addPrice').value.trim();
+      const price = (priceMode === 'custom' && customPrice) ? customPrice : 'negotiable';
+
+      const trips = getTrips();
+      trips.unshift({ id: 't' + Date.now(), from, to, date, car, type, price, rating: d.newTrip });
+      saveJSON('juktrek_trips', trips);
+
+      const toast = document.getElementById('addToast');
+      toast.textContent = d.addedMsg;
+      toast.style.display = 'block';
+      document.getElementById('addDate').value = '';
+      document.getElementById('addCar').value = '';
+      document.getElementById('addPrice').value = '';
+      document.getElementById('addPriceMode').value = 'negotiable';
+      togglePriceInput();
+      setTimeout(() => { toast.style.display = 'none'; go('home'); }, 800);
+    }
+
+    function renderTrips() {
+      const d = i18n[state.lang];
+      const from = document.getElementById('fromCity').value;
+      const to = document.getElementById('toCity').value;
+      const trips = getTrips().filter(t => t.from === from && t.to === to);
+      const list = document.getElementById('tripsList');
+      if (!list) return;
+
+      if (!trips.length) {
+        list.innerHTML = `<div class="trip-card">${d.emptyTrips}</div>`;
+        return;
+      }
+
+      list.innerHTML = trips.map(t => {
+        const typeText = t.type === 'parcel' ? d.cardParcel : (t.type === 'ride' ? d.cardRide : d.cardBoth);
+        const priceText = t.price === 'negotiable' ? d.negotiable : (isNaN(Number(t.price)) ? t.price : `${t.price} ${d.som}`);
+        return `
+          <div class="trip-card">
+            <strong>${t.from} → ${t.to}</strong> • ${t.date}<br/>
+            <small>${t.car} • ⭐ ${t.rating} • ${typeText}</small><br/>
+            <small><strong>${d.priceLbl}</strong> ${priceText}</small>
+            <button class="btn secondary" style="margin-top:8px;" onclick="openReqPanel('${t.id}')">${d.askPriceBtn}</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openReqPanel(tripId) {
+      const trip = getTrips().find(t => t.id === tripId);
+      if (!trip) return;
+      state.selectedTrip = trip;
+      state.tempPhoto = '';
+      document.getElementById('reqTripLabel').textContent = `${trip.from} → ${trip.to} • ${trip.car}`;
+      document.getElementById('reqDesc').value = '';
+      document.getElementById('reqPhoto').value = '';
+      document.getElementById('reqBanAgree').checked = false;
+      document.getElementById('reqErr').style.display = 'none';
+      const prev = document.getElementById('reqPreview');
+      prev.style.display = 'none';
+      prev.src = '';
+      document.getElementById('reqPanel').style.display = 'block';
+    }
+
+    function closeReqPanel() {
+      document.getElementById('reqPanel').style.display = 'none';
+    }
+
+    function previewPhoto() {
+      const file = document.getElementById('reqPhoto').files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        state.tempPhoto = reader.result;
+        const prev = document.getElementById('reqPreview');
+        prev.src = state.tempPhoto;
+        prev.style.display = 'block';
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function submitRequest() {
+      const d = i18n[state.lang];
+      if (!document.getElementById('reqBanAgree').checked) {
+        const err = document.getElementById('reqErr');
+        err.textContent = d.reqErrBan;
+        err.style.display = 'block';
+        return;
+      }
+      const trip = state.selectedTrip;
+      const desc = document.getElementById('reqDesc').value.trim() || d.cardParcel;
+      const otp = String(Math.floor(1000 + Math.random() * 9000));
+      const id = String(Math.floor(3000 + Math.random() * 6999));
+
+      const orders = getOrders();
+      orders.unshift({
+        id, from: trip.from, to: trip.to, car: trip.car,
+        desc, photo: state.tempPhoto, quote: d.negotiable,
+        status: 'pending', otp, geoOn: false
+      });
+      saveJSON('juktrek_orders', orders);
+      state.activeOrderId = id;
+      closeReqPanel();
+      go('orders');
+    }
+
+    function statusLabel(status) {
+      const d = i18n[state.lang];
+      if (status === 'arrived') return d.statusArrived;
+      if (status === 'way') return d.statusWay;
+      if (status === 'agreed') return d.statusAgreed;
+      return d.statusPending;
+    }
+
+    function renderOrders() {
+      const d = i18n[state.lang];
+      const orders = getOrders();
+      const list = document.getElementById('ordersList');
+      if (!list) return;
+
+      if (!orders.length) {
+        list.innerHTML = `<div class="order-card">${d.emptyOrders}</div>`;
+        return;
+      }
+
+      list.innerHTML = orders.map(o => `
+        <div class="order-card">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <strong>${o.from} → ${o.to} • #${o.id}</strong>
+            <span class="badge ${o.status === 'arrived' ? 'ok' : 'warn'}">${statusLabel(o.status)}</span>
+          </div>
+          <small>${o.car} • ${o.desc}</small><br/>
+          <small><strong>${d.priceLbl}</strong> ${o.quote} • <strong>${d.otpCodeLbl}</strong> ${o.otp}</small>
+          ${o.photo ? `<br/><small>📷 ${d.photoAttached}</small>` : ''}
+          <div class="row" style="margin-top:8px; margin-bottom:6px;">
+            <input id="q-${o.id}" type="text" placeholder="${d.quotePlaceholder}" style="margin:0; flex:1;" />
+            <button class="btn secondary small" onclick="setQuote('${o.id}')">${d.saveQuoteBtn}</button>
+          </div>
+          <div class="row" style="margin-bottom:0;">
+            <button class="btn secondary small" onclick="setOrderStatus('${o.id}','agreed')">${d.agreeBtn}</button>
+            <button class="btn secondary small" onclick="setOrderStatus('${o.id}','way')">${d.wayBtn}</button>
+            <button class="btn small" onclick="focusOrder('${o.id}')">${d.trackOrderBtn}</button>
+          </div>
+        </div>
+      `).join('');
+
+      syncTrackBox();
+    }
+
+    function setQuote(id) {
+      const val = document.getElementById('q-' + id).value.trim();
+      if (!val) return;
+      const d = i18n[state.lang];
+      const orders = getOrders().map(o => o.id === id ? { ...o, quote: isNaN(Number(val)) ? val : `${val} ${d.som}` } : o);
+      saveJSON('juktrek_orders', orders);
+      renderOrders();
+    }
+
+    function setOrderStatus(id, status) {
+      const orders = getOrders().map(o => o.id === id ? { ...o, status, geoOn: status === 'way' } : o);
+      saveJSON('juktrek_orders', orders);
+      state.activeOrderId = id;
+      renderOrders();
+    }
+
+    function focusOrder(id) {
+      state.activeOrderId = id;
+      syncTrackBox();
+    }
+
+    function syncTrackBox() {
+      const o = getActiveOrder();
+      const d = i18n[state.lang];
+      if (!o) return;
+      document.getElementById('trackTitle').textContent = `${o.from} → ${o.to} • #${o.id}`;
+      const badge = document.getElementById('statusBadge');
+      badge.textContent = statusLabel(o.status);
+      badge.className = o.status === 'arrived' ? 'badge ok' : 'badge';
+
+      const toggle = document.getElementById('geoToggle');
+      toggle.checked = Boolean(o.geoOn) && o.status !== 'arrived';
+      document.getElementById('t-geoLbl').textContent = toggle.checked ? d.geoOn : d.geoOff;
+      document.getElementById('geoInfo').textContent = toggle.checked ? d.geoOnInfo : d.geoOffInfo;
+
+      document.getElementById('otpExpectedText').textContent = `${d.otpCodeLbl} ${o.otp}`;
+      const doneBox = document.getElementById('doneBox');
+      if (o.status === 'arrived') {
+        doneBox.style.display = 'block';
+        document.getElementById('doneOtpBoxes').innerHTML = o.otp.split('').map(ch => `<div class="otp-box">${ch}</div>`).join('');
+        document.getElementById('otpPanel').style.display = 'none';
+      } else {
+        doneBox.style.display = 'none';
+      }
+    }
+
+    function toggleGeo() {
+      const o = getActiveOrder();
+      if (!o) return;
+      const checked = document.getElementById('geoToggle').checked;
+      const orders = getOrders().map(item => item.id === o.id ? { ...item, geoOn: checked } : item);
+      saveJSON('juktrek_orders', orders);
+      syncTrackBox();
+    }
+
+    function openOtpPanel() {
+      const o = getActiveOrder();
+      if (!o || o.status === 'arrived') return;
+      document.getElementById('otpError').style.display = 'none';
+      document.getElementById('otpInput').value = '';
+      document.getElementById('otpPanel').style.display = 'block';
+      document.getElementById('otpInput').focus();
+    }
+
+    function closeOtpPanel() {
+      document.getElementById('otpPanel').style.display = 'none';
+    }
+
+    function verifyOtp() {
+      const o = getActiveOrder();
+      const d = i18n[state.lang];
+      const code = document.getElementById('otpInput').value.trim();
+      if (!o || code !== o.otp) {
+        const err = document.getElementById('otpError');
+        err.textContent = d.otpWrong;
+        err.style.display = 'block';
+        return;
+      }
+      const orders = getOrders().map(item => item.id === o.id ? { ...item, status: 'arrived', geoOn: false } : item);
+      saveJSON('juktrek_orders', orders);
+      renderOrders();
+    }
+
+    function resetTrack() {
+      const o = getActiveOrder();
+      if (!o) return;
+      const orders = getOrders().map(item => item.id === o.id ? { ...item, status: 'way', geoOn: true } : item);
+      saveJSON('juktrek_orders', orders);
+      renderOrders();
+    }
+
+    function clearDemoData() {
+      localStorage.removeItem('juktrek_trips');
+      localStorage.removeItem('juktrek_orders');
+      state.activeOrderId = '2941';
+      renderTrips();
+      renderOrders();
+    }
+
+    setLang(localStorage.getItem('juktrek_lang') || 'ky');
+  </script>
+</body>
+</html>
