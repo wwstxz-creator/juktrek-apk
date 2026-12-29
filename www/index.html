@@ -2,7 +2,7 @@
 <html lang="ky">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>ЖүкТрек — MVP прототип</title>
   <style>
     :root {
@@ -55,7 +55,8 @@
       border: 1px solid rgba(255,255,255,0.35);
       background: rgba(255,255,255,0.12);
       color: #fff;
-      padding: 6px 10px;
+      padding: 8px 14px;
+      min-height: 40px;
       border-radius: 999px;
       font-size: 12px;
       cursor: pointer;
@@ -70,7 +71,11 @@
       flex: 1;
       border: 1.5px solid var(--line);
       border-radius: 14px;
-      padding: 11px;
+      padding: 12px;
+      min-height: 50px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       text-align: center;
       background: #fff;
       cursor: pointer;
@@ -99,28 +104,47 @@
     label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
     input, select, textarea {
       width: 100%;
-      padding: 10px 12px;
+      padding: 12px;
+      min-height: 46px;
       border-radius: 12px;
       border: 1px solid var(--line);
       font-size: 14px;
       margin-bottom: 10px;
       background: #fff;
     }
+    button,
+    .btn,
+    [role="button"] {
+      min-height: 50px;
+      padding: 12px 16px;
+      font-size: 15px;
+      line-height: 1.25;
+      border-radius: 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      touch-action: manipulation;
+      cursor: pointer;
+    }
     .btn {
       width: 100%;
-      padding: 12px;
       border: 0;
-      border-radius: 14px;
       background: var(--brand);
       color: #fff;
       font-weight: 700;
-      font-size: 14px;
-      cursor: pointer;
       margin-top: 4px;
     }
     .btn.secondary { background: #eef3f0; color: var(--ink); }
     .btn.green { background: var(--brand-2); }
-    .btn.small { padding: 8px 10px; font-size: 12px; width: auto; }
+    .btn.small { padding: 10px 14px; font-size: 13px; width: auto; min-height: 44px; }
+    .trip-card .btn,
+    .order-card .btn,
+    .btn-primary,
+    .btn-outline {
+      width: 100%;
+      min-height: 52px;
+    }
     .trip-card, .order-card {
       border: 1px solid var(--line);
       border-radius: 16px;
@@ -219,14 +243,18 @@
       grid-template-columns: repeat(5, 1fr);
       border-top: 1px solid var(--line);
       background: #fff;
+      padding-bottom: calc(8px + env(safe-area-inset-bottom, 12px));
     }
     nav button {
       border: 0;
       background: transparent;
-      padding: 9px 2px;
-      font-size: 10px;
+      min-height: 56px;
+      padding: 8px 4px;
+      font-size: 11px;
+      line-height: 1.2;
       color: var(--muted);
       cursor: pointer;
+      border-radius: 0;
     }
     nav button.active { color: var(--brand); font-weight: 700; }
   </style>
@@ -242,7 +270,6 @@
     </header>
 
     <main>
-      <!-- 1. ONBOARDING -->
       <section class="screen active" id="s-onboarding">
         <h2 id="t-langTitle">Тилди тандаңыз</h2>
         <p class="hint" id="t-langHint">Кийин настройкадан өзгөртсө болот.</p>
@@ -266,7 +293,6 @@
         <button class="btn" id="t-enterBtn" onclick="go('home')">Кирүү</button>
       </section>
 
-      <!-- 2. HOME / SEARCH -->
       <section class="screen" id="s-home">
         <h2 id="t-searchTitle">Рейстерди издөө</h2>
         <div class="row">
@@ -292,7 +318,6 @@
         <button class="btn" id="t-findBtn" onclick="renderTrips()">🔍 Рейстерди табуу</button>
         <div id="tripsList"></div>
 
-        <!-- ЗАЯВКА / БАА СУРОО ПАНЕЛИ -->
         <div class="req-panel" id="reqPanel">
           <strong id="t-reqTitle">Жүктүн сүрөтүн/өлчөмүн жөнөтүп, баасын суроо</strong>
           <div class="hint" id="reqTripLabel" style="margin:4px 0 8px;"></div>
@@ -302,7 +327,7 @@
           <input id="reqPhoto" type="file" accept="image/*" onchange="previewPhoto()" />
           <img id="reqPreview" class="photo-preview" alt="Preview" />
           <label style="display:flex; gap:8px; align-items:flex-start; cursor:pointer; margin-top:6px;">
-            <input id="reqBanAgree" type="checkbox" style="width:auto; margin-top:2px;" />
+            <input id="reqBanAgree" type="checkbox" style="width:auto; margin-top:2px; min-height:auto;" />
             <span id="t-banAgreeText">Тыюу салынган буюмдар жок экенин тастыктайм</span>
           </label>
           <div class="msg-err" id="reqErr"></div>
@@ -313,7 +338,6 @@
         </div>
       </section>
 
-      <!-- 3. ADD TRIP -->
       <section class="screen" id="s-add">
         <h2 id="t-addTitle">Жаңы рейс кошуу</h2>
         <p class="hint" id="t-addHint">Жарыя «Башкы» бетке дароо чыгат жана сакталып калат.</p>
@@ -362,7 +386,6 @@
         <div class="toast" id="addToast"></div>
       </section>
 
-      <!-- 4. ORDERS & TRACKING -->
       <section class="screen" id="s-orders">
         <h2 id="t-ordersTitle">Заказдар жана көзөмөл</h2>
         <div id="ordersList"></div>
@@ -373,7 +396,7 @@
             <span class="badge" id="statusBadge">🟡 Жолдо</span>
           </div>
           <label style="margin:8px 0 4px; display:flex; align-items:center; gap:6px; cursor:pointer;">
-            <input type="checkbox" id="geoToggle" checked onchange="toggleGeo()" style="width:auto; margin:0;" />
+            <input type="checkbox" id="geoToggle" checked onchange="toggleGeo()" style="width:auto; margin:0; min-height:auto;" />
             <span id="t-geoLbl">GPS күйүк</span>
           </label>
           <div class="hint" id="geoInfo" style="margin:4px 0 10px;">Акыркы сигнал: азыр • Токтогул ашуусунан өттү</div>
@@ -400,7 +423,6 @@
         </div>
       </section>
 
-      <!-- 5. BANNED ITEMS -->
       <section class="screen" id="s-banned">
         <h2 id="t-banTitle">Тыюу салынган буюмдар</h2>
         <p class="hint" id="t-banHint">Кыргызстандын почта/курьердик эрежелери жана коопсуздук талаптары боюнча жөнөтүүгө тыюу салынган жүктөр.</p>
@@ -410,7 +432,6 @@
         </div>
       </section>
 
-      <!-- 6. SETTINGS -->
       <section class="screen" id="s-settings">
         <h2 id="t-setTitle">Настройка</h2>
         <label id="t-setLangLbl">Тил / Язык</label>
@@ -564,8 +585,12 @@
     let state = { lang: 'ky', role: 'driver', type: 'parcel', selectedTrip: null, activeOrderId: '2941', tempPhoto: '' };
 
     function loadJSON(key, fallback) {
-      const raw = localStorage.getItem(key);
-      return raw ? JSON.parse(raw) : fallback;
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch {
+        return fallback;
+      }
     }
     function saveJSON(key, val) {
       localStorage.setItem(key, JSON.stringify(val));
@@ -706,11 +731,9 @@
       document.getElementById('reqTripLabel').textContent = `${trip.from} → ${trip.to} • ${trip.car}`;
       document.getElementById('reqDesc').value = '';
       document.getElementById('reqPhoto').value = '';
+      document.getElementById('reqPreview').style.display = 'none';
       document.getElementById('reqBanAgree').checked = false;
       document.getElementById('reqErr').style.display = 'none';
-      const prev = document.getElementById('reqPreview');
-      prev.style.display = 'none';
-      prev.src = '';
       document.getElementById('reqPanel').style.display = 'block';
     }
 
@@ -720,48 +743,54 @@
 
     function previewPhoto() {
       const file = document.getElementById('reqPhoto').files[0];
-      if (!file) return;
+      const img = document.getElementById('reqPreview');
+      if (!file) {
+        state.tempPhoto = '';
+        img.style.display = 'none';
+        return;
+      }
       const reader = new FileReader();
       reader.onload = () => {
         state.tempPhoto = reader.result;
-        const prev = document.getElementById('reqPreview');
-        prev.src = state.tempPhoto;
-        prev.style.display = 'block';
+        img.src = reader.result;
+        img.style.display = 'block';
       };
       reader.readAsDataURL(file);
     }
 
     function submitRequest() {
       const d = i18n[state.lang];
-      if (!document.getElementById('reqBanAgree').checked) {
-        const err = document.getElementById('reqErr');
+      const agreed = document.getElementById('reqBanAgree').checked;
+      const err = document.getElementById('reqErr');
+      if (!agreed) {
         err.textContent = d.reqErrBan;
         err.style.display = 'block';
         return;
       }
-      const trip = state.selectedTrip;
-      const desc = document.getElementById('reqDesc').value.trim() || d.cardParcel;
+      err.style.display = 'none';
+
+      const trip = state.selectedTrip || getTrips()[0];
+      const desc = document.getElementById('reqDesc').value.trim() || 'Посылка';
       const otp = String(Math.floor(1000 + Math.random() * 9000));
-      const id = String(Math.floor(3000 + Math.random() * 6999));
+      const order = {
+        id: String(Math.floor(1000 + Math.random() * 9000)),
+        from: trip.from,
+        to: trip.to,
+        car: trip.car,
+        desc,
+        photo: state.tempPhoto,
+        quote: d.negotiable,
+        status: 'pending',
+        otp,
+        geoOn: true
+      };
 
       const orders = getOrders();
-      orders.unshift({
-        id, from: trip.from, to: trip.to, car: trip.car,
-        desc, photo: state.tempPhoto, quote: d.negotiable,
-        status: 'pending', otp, geoOn: false
-      });
+      orders.unshift(order);
       saveJSON('juktrek_orders', orders);
-      state.activeOrderId = id;
+      state.activeOrderId = order.id;
       closeReqPanel();
       go('orders');
-    }
-
-    function statusLabel(status) {
-      const d = i18n[state.lang];
-      if (status === 'arrived') return d.statusArrived;
-      if (status === 'way') return d.statusWay;
-      if (status === 'agreed') return d.statusAgreed;
-      return d.statusPending;
     }
 
     function renderOrders() {
@@ -775,71 +804,60 @@
         return;
       }
 
-      list.innerHTML = orders.map(o => `
-        <div class="order-card">
-          <div style="display:flex; justify-content:space-between; align-items:center;">
-            <strong>${o.from} → ${o.to} • #${o.id}</strong>
-            <span class="badge ${o.status === 'arrived' ? 'ok' : 'warn'}">${statusLabel(o.status)}</span>
+      list.innerHTML = orders.map(o => {
+        const statusLabel = o.status === 'arrived' ? d.statusArrived
+          : (o.status === 'way' ? d.statusWay
+          : (o.status === 'agreed' ? d.statusAgreed : d.statusPending));
+        return `
+          <div class="order-card">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <strong>${o.from} → ${o.to} • #${o.id}</strong>
+              <span class="badge ${o.status === 'arrived' ? 'ok' : 'warn'}">${statusLabel}</span>
+            </div>
+            <small>${o.car} • ${o.desc}</small><br/>
+            <small><strong>${d.priceLbl}</strong> ${o.quote} • <strong>${d.otpCodeLbl}</strong> ${o.otp}</small>
+            ${o.photo ? `<br/><small>${d.photoAttached}</small>` : ''}
+            <div class="row" style="margin-top:8px; margin-bottom:0;">
+              <button class="btn secondary small" onclick="selectOrder('${o.id}')">${d.trackOrderBtn}</button>
+              <button class="btn small" onclick="setOrderStatus('${o.id}', 'way')">${d.wayBtn}</button>
+            </div>
           </div>
-          <small>${o.car} • ${o.desc}</small><br/>
-          <small><strong>${d.priceLbl}</strong> ${o.quote} • <strong>${d.otpCodeLbl}</strong> ${o.otp}</small>
-          ${o.photo ? `<br/><small>📷 ${d.photoAttached}</small>` : ''}
-          <div class="row" style="margin-top:8px; margin-bottom:6px;">
-            <input id="q-${o.id}" type="text" placeholder="${d.quotePlaceholder}" style="margin:0; flex:1;" />
-            <button class="btn secondary small" onclick="setQuote('${o.id}')">${d.saveQuoteBtn}</button>
-          </div>
-          <div class="row" style="margin-bottom:0;">
-            <button class="btn secondary small" onclick="setOrderStatus('${o.id}','agreed')">${d.agreeBtn}</button>
-            <button class="btn secondary small" onclick="setOrderStatus('${o.id}','way')">${d.wayBtn}</button>
-            <button class="btn small" onclick="focusOrder('${o.id}')">${d.trackOrderBtn}</button>
-          </div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
 
       syncTrackBox();
     }
 
-    function setQuote(id) {
-      const val = document.getElementById('q-' + id).value.trim();
-      if (!val) return;
-      const d = i18n[state.lang];
-      const orders = getOrders().map(o => o.id === id ? { ...o, quote: isNaN(Number(val)) ? val : `${val} ${d.som}` } : o);
-      saveJSON('juktrek_orders', orders);
-      renderOrders();
+    function selectOrder(id) {
+      state.activeOrderId = id;
+      syncTrackBox();
     }
 
     function setOrderStatus(id, status) {
-      const orders = getOrders().map(o => o.id === id ? { ...o, status, geoOn: status === 'way' } : o);
+      const orders = getOrders().map(o => o.id === id ? { ...o, status } : o);
       saveJSON('juktrek_orders', orders);
       state.activeOrderId = id;
       renderOrders();
     }
 
-    function focusOrder(id) {
-      state.activeOrderId = id;
-      syncTrackBox();
-    }
-
     function syncTrackBox() {
-      const o = getActiveOrder();
       const d = i18n[state.lang];
+      const o = getActiveOrder();
       if (!o) return;
       document.getElementById('trackTitle').textContent = `${o.from} → ${o.to} • #${o.id}`;
       const badge = document.getElementById('statusBadge');
-      badge.textContent = statusLabel(o.status);
-      badge.className = o.status === 'arrived' ? 'badge ok' : 'badge';
+      badge.textContent = o.status === 'arrived' ? d.statusArrived : d.statusWay;
+      badge.className = 'badge ' + (o.status === 'arrived' ? 'ok' : 'warn');
 
-      const toggle = document.getElementById('geoToggle');
-      toggle.checked = Boolean(o.geoOn) && o.status !== 'arrived';
-      document.getElementById('t-geoLbl').textContent = toggle.checked ? d.geoOn : d.geoOff;
-      document.getElementById('geoInfo').textContent = toggle.checked ? d.geoOnInfo : d.geoOffInfo;
+      const geoToggle = document.getElementById('geoToggle');
+      geoToggle.checked = Boolean(o.geoOn);
+      document.getElementById('t-geoLbl').textContent = o.geoOn ? d.geoOn : d.geoOff;
+      document.getElementById('geoInfo').textContent = o.geoOn ? d.geoOnInfo : d.geoOffInfo;
 
-      document.getElementById('otpExpectedText').textContent = `${d.otpCodeLbl} ${o.otp}`;
       const doneBox = document.getElementById('doneBox');
       if (o.status === 'arrived') {
         doneBox.style.display = 'block';
-        document.getElementById('doneOtpBoxes').innerHTML = o.otp.split('').map(ch => `<div class="otp-box">${ch}</div>`).join('');
-        document.getElementById('otpPanel').style.display = 'none';
+        document.getElementById('doneOtpBoxes').innerHTML = String(o.otp).split('').map(ch => `<div class="otp-box">${ch}</div>`).join('');
       } else {
         doneBox.style.display = 'none';
       }
@@ -855,12 +873,13 @@
     }
 
     function openOtpPanel() {
+      const d = i18n[state.lang];
       const o = getActiveOrder();
-      if (!o || o.status === 'arrived') return;
-      document.getElementById('otpError').style.display = 'none';
+      if (!o) return;
+      document.getElementById('otpExpectedText').textContent = `${d.otpCodeLbl} ${o.otp}`;
       document.getElementById('otpInput').value = '';
+      document.getElementById('otpError').style.display = 'none';
       document.getElementById('otpPanel').style.display = 'block';
-      document.getElementById('otpInput').focus();
     }
 
     function closeOtpPanel() {
@@ -868,15 +887,17 @@
     }
 
     function verifyOtp() {
-      const o = getActiveOrder();
       const d = i18n[state.lang];
-      const code = document.getElementById('otpInput').value.trim();
-      if (!o || code !== o.otp) {
-        const err = document.getElementById('otpError');
+      const o = getActiveOrder();
+      const val = document.getElementById('otpInput').value.trim();
+      const err = document.getElementById('otpError');
+      if (!o || val !== String(o.otp)) {
         err.textContent = d.otpWrong;
         err.style.display = 'block';
         return;
       }
+      err.style.display = 'none';
+      closeOtpPanel();
       const orders = getOrders().map(item => item.id === o.id ? { ...item, status: 'arrived', geoOn: false } : item);
       saveJSON('juktrek_orders', orders);
       renderOrders();
