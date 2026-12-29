@@ -17,16 +17,15 @@ jobs:
         with:
           distribution: "temurin"
           java-version: "21"
-      - uses: android-actions/setup-android@v3
       - run: |
           npm init -y
           npm install --save-dev @capacitor/core @capacitor/cli @capacitor/android
-          npx cap init "ЖүкТрек" "kg.juktrek.app" --web-dir=www
+          npx cap init "JukTrek" "kg.juktrek.app" --web-dir=www
           npx cap add android
           npx cap copy android
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleDebug --stacktrace
       - uses: actions/upload-artifact@v4
         with:
           name: juktrek-debug-apk
