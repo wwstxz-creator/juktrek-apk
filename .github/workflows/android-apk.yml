@@ -24,8 +24,6 @@ jobs:
           npx cap add android
           rm -rf android/app/src/main/assets/public
           npx cap sync android
-          # Fullscreen: статус-барды жашыруу
-          sed -i 's/<application/<application android:theme="@style\/AppTheme.NoActionBar"/' android/app/src/main/AndroidManifest.xml || true
           mkdir -p android/app/src/main/res/values
           cat > android/app/src/main/res/values/styles.xml <<'EOF'
           <?xml version="1.0" encoding="utf-8"?>
@@ -38,6 +36,7 @@ jobs:
               </style>
           </resources>
           EOF
+          sed -i 's/<application/<application android:theme="@style\/AppTheme.NoActionBar"/' android/app/src/main/AndroidManifest.xml || true
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug --stacktrace
