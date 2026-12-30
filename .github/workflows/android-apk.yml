@@ -24,9 +24,6 @@ jobs:
           npx cap add android
           rm -rf android/app/src/main/assets/public
           npx cap sync android
-          mkdir -p android/app/src/main/res/values
-          printf '%s\n' '<?xml version="1.0" encoding="utf-8"?>' '<resources>' '    <style name="AppTheme.NoActionBar" parent="Theme.AppCompat.DayNight.NoActionBar">' '        <item name="android:windowFullscreen">true</item>' '        <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>' '        <item name="android:statusBarColor">@android:color/transparent</item>' '        <item name="android:navigationBarColor">@android:color/transparent</item>' '    </style>' '</resources>' > android/app/src/main/res/values/styles.xml
-          sed -i 's/<application/<application android:theme="@style\/AppTheme.NoActionBar"/' android/app/src/main/AndroidManifest.xml
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug --stacktrace
@@ -34,4 +31,3 @@ jobs:
         with:
           name: juktrek-debug-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
-          
